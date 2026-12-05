@@ -58,6 +58,33 @@ chmod +x scripts/*.sh
 
 ---
 
+### Argo Rollouts
+
+Fresh `setup-argocd-k3d-calico.sh` runs install Argo Rollouts automatically.
+For an existing cluster, install only Rollouts:
+
+```bash
+kubectl config use-context k3d-calico-argocd
+
+kubectl create namespace argo-rollouts --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl apply -n argo-rollouts \
+  -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+
+kubectl wait --for=condition=Ready pods --all \
+  -n argo-rollouts --timeout=300s
+
+kubectl get pods -n argo-rollouts
+```
+
+To pin a version in the full setup script:
+
+```bash
+ARGO_ROLLOUTS_VERSION=vX.Y.Z ./scripts/setup-argocd-k3d-calico.sh
+```
+
+---
+
 ## Sealed Secrets Usage Guide
 
 ### 1. Install `kubeseal` CLI
